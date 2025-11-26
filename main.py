@@ -6,6 +6,8 @@
 #> uv init
 
 from fastapi import FastAPI, HTTPException, Body, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 from datetime import datetime
@@ -115,6 +117,18 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan) #> create my fastapi app instance 
+
+# Configure CORS to allow frontend to communicate with backend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, replace with specific origins
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Mount static files (HTML, CSS, JS)
+app.mount("/static", StaticFiles(directory=".", html=True), name="static") 
 
 #> this means that when the app starts up, it will call this function to create the database and tables
 #> on_event is the old way of doing this, the new way is to use lifespan events ill implement that before the app  
